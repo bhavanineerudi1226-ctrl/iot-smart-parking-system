@@ -1,36 +1,30 @@
 from flask import Flask, jsonify, render_template, request
-from home import HomeController
+from parking import ParkingLot
+import os
 
 app = Flask(__name__)
-home = HomeController()
+lot = ParkingLot(slot_count=int(os.getenv("PARKING_SLOTS", "8")))
 
 @app.get("/")
 def index():
-    return render_template("index.html", state=home.snapshot())
+    return render_template("index.html", slots=lot.snapshot())
 
-@app.get("/api/state")
-def state():
-    return jsonify(home.snapshot())
-
-@app.post("/api/device")
-def device():
-    data = request.get_json(silent=True) or {}
-    try:
-        return jsonify(home.set_device(data["device"], bool(data["on"])))
-    except (KeyError, ValueError) as exc:
-        return jsonify({"error": str(exc)}), 400
-
-@app.post("/api/automation/run")
-def run_automation():
-    return jsonify(home.run_automation())
+@app.get("/api/slots")
+def slots():
+    return jsonify(lot.snapshot())
 
 @app.post("/api/sensor")
-def sensor():
+def sensor_update():
     data = request.get_json(silent=True) or {}
     try:
-        return jsonify(home.set_sensor(data["sensor"], float(data["value"])))
-    except (KeyError, ValueError) as exc:
+        result = lot.update_slot(int(data["slot_id"]), bool(data["occupied"]))
+        return jsonify(result)
+    except (KeyError, ValueError, IndexError) as exc:
         return jsonify({"error": str(exc)}), 400
 
+@app.post("/api/simulate")
+def simulate():
+    return jsonify(lot.simulate())
+
 if __name__ == "__main__":
-    app.run(debug=False)
+    app.run(debug=os.getenv("FLASK_DEBUG", "false").lower() == "true")
