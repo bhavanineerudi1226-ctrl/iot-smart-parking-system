@@ -1,36 +1,39 @@
 # IoT-Based Smart Parking System
 
-## Overview
-A parking-management project that monitors parking-slot availability using real-time sensor data and communicates occupancy status to a monitoring application.
+A Flask dashboard that tracks parking-slot occupancy, accepts sensor updates through a REST endpoint, and simulates ultrasonic/IR sensor activity. An ESP32/HC-SR04 Arduino sketch is included as a hardware starting point.
 
-## Technologies
-Python · Embedded C · IoT · Ultrasonic Sensors · IR Sensors
+## Features
+- Live availability and occupancy dashboard
+- REST endpoint to update individual sensor states
+- Sensor simulation for testing without hardware
+- ESP32 ultrasonic sensor firmware example
+- Unit tests for parking occupancy logic
 
-## Main Components
-- Sensor-based parking-slot occupancy detection.
-- Embedded data collection and device communication.
-- Python-side processing of sensor readings.
-- Monitoring application updates for parking availability.
+## Tech stack
+Python, Flask, JavaScript, HTML/CSS, Embedded C/C++ (Arduino), pytest.
 
-## Workflow
-1. Sensors detect vehicle presence.
-2. The embedded controller reads sensor values.
-3. Readings are sent to the application layer.
-4. The application processes the data and updates slot status.
+## Run locally
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+Open http://127.0.0.1:5000.
 
-## Suggested Repository Layout
-```text
-embedded/       # Embedded C firmware and sensor interface
-application/    # Python processing or monitoring logic
-docs/           # Wiring, architecture, screenshots
-README.md
+## API
+- `GET /api/slots` — returns all slot states
+- `POST /api/sensor` — JSON: `{"slot_id": 1, "occupied": true}`
+- `POST /api/simulate` — generates sample occupancy
+
+## Hardware
+Open `firmware/esp32_ultrasonic.ino` in Arduino IDE, select your ESP32 board, set the correct pins, and connect an HC-SR04. This sketch prints JSON-like sensor data to Serial; it does not automatically send data over Wi-Fi to Flask. Add Wi-Fi/MQTT or an HTTP client for a real deployment. Check voltage compatibility and use a divider on the HC-SR04 Echo pin before connecting it to a 3.3V ESP32 input.
+
+## Tests
+```bash
+pytest
 ```
 
-## Setup
-Hardware, pin configuration, communication protocol, and run commands depend on your implementation. Add the exact board model, wiring diagram, Python dependencies, and tested startup commands before publishing.
-
-## Testing
-Document tests for occupied/empty slots, sensor readings, device communication, and error cases.
-
-## Important
-This README is a project template based on the project description. Replace the suggested folders and setup details with the actual files and hardware you used.
+## Limitations
+The default app stores state in memory and resets when restarted. It is a portfolio demo, not a production parking system. Add persistent storage, authentication, hardware messaging, and deployment security before real use.
