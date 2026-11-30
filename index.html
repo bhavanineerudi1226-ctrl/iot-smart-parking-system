@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Parking Dashboard</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<main><header><div><p class="eyebrow">IoT • SMART CITY</p><h1>Smart Parking</h1><p>Live parking occupancy from simulated sensor readings.</p></div>
+<button id="simulate">Simulate sensor readings</button></header>
+<section class="stats"><article><span>Available</span><strong id="available">—</strong></article><article><span>Occupied</span><strong id="occupied">—</strong></article><article><span>Total slots</span><strong id="total">—</strong></article></section>
+<section><h2>Parking slots</h2><div id="slots" class="slots"></div></section>
+<p class="note">Demo mode: use the API or simulation button to change sensor states. Physical sensors require a compatible microcontroller and wiring.</p>
+</main><script src="/static/app.js"></script></body></html>
